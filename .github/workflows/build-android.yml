@@ -21,7 +21,7 @@ jobs:
       - name: Install System Dependencies & Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libcairo2 wget unzip
+          sudo apt-get install -y blender python3-numpy libcairo2 wget unzip
 
       - name: Install Python Asset Dependencies
         run: |
@@ -34,8 +34,14 @@ jobs:
 
       - name: Generate 3D Stylized GLB Assets (Blender Headless)
         run: |
-          blender --background --python tools/generate_3d_assets.py
+          env -u LD_LIBRARY_PATH -u PYTHONPATH blender --background --python-exit-code 1 --python tools/generate_3d_assets.py
           ls -lh assets/models/
+          for f in platform_forest.glb platform_wide.glb wall_cliff.glb tree_mystical.glb mountain_bg.glb foliage_fg.glb checkpoint_shrine.glb hero_ninja.glb sword_radiant.glb monster_melee.glb monster_ranged.glb energy_blade.glb; do
+            if [ ! -s "assets/models/$f" ]; then
+              echo "ERROR: Missing or empty GLB: assets/models/$f"
+              exit 1
+            fi
+          done
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
@@ -91,11 +97,16 @@ jobs:
       - name: Import Godot Resources
         run: |
           godot --headless --path . --import
+          ls -lh .godot/imported/ | head -n 30
 
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/RadiantAscent-Stage1.apk
+          godot --headless --path . --export-debug "Android" build/RadiantAscent-Stage1.apk 2>&1 | tee /tmp/godot_export.log
+          if grep -qE "SCRIPT ERROR:|Resource file not found:" /tmp/godot_export.log; then
+            echo "ERROR: Godot export reported script or missing resource errors!"
+            exit 1
+          fi
           ls -lh build/RadiantAscent-Stage1.apk
 
       - name: Upload RadiantAscent-Stage1.apk Artifact

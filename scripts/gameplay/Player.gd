@@ -57,8 +57,36 @@ func _ready() -> void:
 	slash_arc.visible = false
 	melee_hitbox.monitoring = false
 	melee_hitbox.body_entered.connect(_on_melee_body_entered)
+	_ensure_visual_fallback()
 	health_changed.emit(hp, max_hp)
 	energy_changed.emit(energy, max_energy)
+
+
+func _ensure_visual_fallback() -> void:
+	var hero := visual_root.get_node_or_null("HeroModel")
+	if hero != null and _has_mesh(hero):
+		return
+	var mi := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.35
+	cap.height = 1.65
+	mi.mesh = cap
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.18, 0.85, 0.95)
+	mat.emission_enabled = true
+	mat.emission = Color(0.15, 0.72, 0.88)
+	mi.material_override = mat
+	mi.position = Vector3(0, 0.9, 0)
+	visual_root.add_child(mi)
+
+
+func _has_mesh(node: Node) -> bool:
+	if node is MeshInstance3D:
+		return true
+	for c in node.get_children():
+		if _has_mesh(c):
+			return true
+	return false
 
 
 func _process(delta: float) -> void:

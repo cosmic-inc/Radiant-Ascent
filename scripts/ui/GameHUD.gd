@@ -15,8 +15,11 @@ signal restart_checkpoint_requested
 @onready var victory_modal: PanelContainer = $VictoryModal
 @onready var victory_menu_btn: Button = $VictoryModal/VBox/MenuBtn
 @onready var touch_controls: Control = $TouchControls
+@onready var debug_label: Label = $DebugLabel
 
 var _toast_tween: Tween
+var _player_ref: Node3D = null
+var _dbg_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -45,9 +48,37 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func bind_player(player: Node) -> void:
+	_player_ref = player as Node3D
 	touch_controls.player = player
 	player.health_changed.connect(_on_hp_changed)
 	player.energy_changed.connect(_on_energy_changed)
+
+
+func _process(delta: float) -> void:
+	_dbg_timer += delta
+	if _dbg_timer < 0.25:
+		return
+	_dbg_timer = 0.0
+	var cam := get_viewport().get_camera_3d()
+	var cam_str := "OK" if (cam != null and cam.current) else "NULL"
+	var mesh_count := _count_visible_meshes(get_tree().current_scene)
+	var pos_str := "(?,?)"
+	if _player_ref and is_instance_valid(_player_ref):
+		pos_str = "(%.1f, %.1f)" % [_player_ref.global_position.x, _player_ref.global_position.y]
+	debug_label.text = "FPS: %d | Cam: %s | Meshes: %d | Player: %s" % [
+		Engine.get_frames_per_second(), cam_str, mesh_count, pos_str
+	]
+
+
+func _count_visible_meshes(node: Node) -> int:
+	if node == null:
+		return 0
+	var count := 0
+	if node is MeshInstance3D and node.is_visible_in_tree():
+		count = 1
+	for c in node.get_children():
+		count += _count_visible_meshes(c)
+	return count
 
 
 func update_checkpoint_count(cp_id: int, total: int = 12) -> void:
