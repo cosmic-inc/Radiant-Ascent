@@ -1,0 +1,76 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/Loading.gd" id="1_loading"]
+
+[node name="Loading" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_loading")
+
+[node name="NightSky" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.024, 0.04, 1)
+
+[node name="DistantRidge" type="Polygon2D" parent="."]
+color = Color(0.03, 0.055, 0.085, 1)
+polygon = PackedVector2Array(0, 720, 0, 480, 180, 390, 390, 470, 620, 350, 840, 450, 1080, 370, 1280, 460, 1280, 720)
+
+[node name="ForestSilhouette" type="Polygon2D" parent="."]
+color = Color(0.01, 0.018, 0.028, 1)
+polygon = PackedVector2Array(0, 720, 0, 560, 70, 490, 120, 570, 210, 440, 270, 565, 380, 510, 450, 580, 560, 460, 630, 575, 760, 505, 830, 580, 950, 430, 1020, 570, 1140, 485, 1210, 565, 1280, 520, 1280, 720)
+
+[node name="Fireflies" type="CPUParticles2D" parent="."]
+position = Vector2(640, 420)
+amount = 36
+lifetime = 4.5
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(620, 240)
+direction = Vector2(0, -1)
+spread = 65.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 8.0
+initial_velocity_max = 22.0
+scale_amount_min = 2.0
+scale_amount_max = 5.0
+color = Color(0.35, 0.95, 1, 0.75)
+
+[node name="BottomPanel" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -120.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_left = 140
+theme_override_constants/margin_right = 140
+theme_override_constants/margin_bottom = 44
+
+[node name="VBox" type="VBoxContainer" parent="BottomPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StatusLabel" type="Label" parent="BottomPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.76, 0.48, 0.95)
+theme_override_font_sizes/font_size = 18
+text = "AWAKENING THE LUMINOUS WILDS..."
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="BottomPanel/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+max_value = 100.0
+value = 20.0
+show_percentage = false

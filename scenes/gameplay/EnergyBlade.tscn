@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/EnergyBlade.gd" id="1_blade"]
+[ext_resource type="PackedScene" path="res://assets/models/energy_blade.glb" id="2_mesh"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_blade"]
+size = Vector3(0.8, 0.35, 0.4)
+
+[node name="EnergyBlade" type="Area3D"]
+collision_layer = 8
+collision_mask = 5
+script = ExtResource("1_blade")
+
+[node name="Mesh" parent="." instance=ExtResource("2_mesh")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_blade")

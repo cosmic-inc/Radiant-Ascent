@@ -1,0 +1,233 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/MainMenu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://assets/models/platform_wide.glb" id="2_plat"]
+[ext_resource type="PackedScene" path="res://assets/models/tree_mystical.glb" id="3_tree"]
+[ext_resource type="PackedScene" path="res://assets/models/mountain_bg.glb" id="4_mtn"]
+[ext_resource type="PackedScene" path="res://assets/models/checkpoint_shrine.glb" id="5_shrine"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_ninja.glb" id="6_hero"]
+[ext_resource type="PackedScene" path="res://assets/models/foliage_fg.glb" id="7_fg"]
+[ext_resource type="Texture2D" path="res://assets/ui/title_banner.png" id="8_title"]
+
+[sub_resource type="Environment" id="Environment_menu"]
+background_mode = 1
+background_color = Color(0.015, 0.025, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.34, 0.42, 1)
+ambient_light_energy = 0.75
+fog_enabled = true
+fog_light_color = Color(0.04, 0.12, 0.18, 1)
+fog_density = 0.022
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_firefly"]
+shading_mode = 0
+albedo_color = Color(0.45, 0.98, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_firefly"]
+material = SubResource("StandardMaterial3D_firefly")
+radius = 0.05
+height = 0.1
+radial_segments = 6
+rings = 4
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("1_menu")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_menu")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 4, 12, 8)
+light_color = Color(0.65, 0.88, 1, 1)
+light_energy = 1.25
+
+[node name="ShrineLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.2, 0.5)
+light_color = Color(0.25, 0.92, 1, 1)
+light_energy = 2.8
+omni_range = 10.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.985, 0.174, 0, -0.174, 0.985, 0.2, 3.2, 10.5)
+fov = 45.0
+
+[node name="PlatformWide" parent="." instance=ExtResource("2_plat")]
+
+[node name="Shrine" parent="." instance=ExtResource("5_shrine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -0.4)
+
+[node name="Hero" parent="." instance=ExtResource("6_hero")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, 0)
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Tree1" parent="Trees" instance=ExtResource("3_tree")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -4.4, -0.2, -2.5)
+
+[node name="Tree2" parent="Trees" instance=ExtResource("3_tree")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 4.8, -0.3, -3.2)
+
+[node name="Tree3" parent="Trees" instance=ExtResource("3_tree")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 0.2, -0.4, -4.5)
+
+[node name="Mountains" type="Node3D" parent="."]
+
+[node name="Mtn1" parent="Mountains" instance=ExtResource("4_mtn")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -8, -3, -18)
+
+[node name="Mtn2" parent="Mountains" instance=ExtResource("4_mtn")]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 7, -3.5, -22)
+
+[node name="Foreground" type="Node3D" parent="."]
+
+[node name="FG1" parent="Foreground" instance=ExtResource("7_fg")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -4.8, -0.8, 3.2)
+
+[node name="FG2" parent="Foreground" instance=ExtResource("7_fg")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 4.6, -0.8, 3.4)
+
+[node name="Fireflies" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.5)
+amount = 28
+lifetime = 4.0
+preprocess = 2.0
+mesh = SubResource("SphereMesh_firefly")
+emission_shape = 3
+emission_box_extents = Vector3(6.5, 2.5, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, 0.15, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="MenuRoot" type="VBoxContainer" parent="UILayer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -250.0
+offset_right = 360.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="TitleBanner" type="TextureRect" parent="UILayer/MenuRoot"]
+custom_minimum_size = Vector2(720, 160)
+layout_mode = 2
+texture = ExtResource("8_title")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ButtonsBox" type="VBoxContainer" parent="UILayer/MenuRoot"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 14
+
+[node name="PlayBtn" type="Button" parent="UILayer/MenuRoot/ButtonsBox"]
+custom_minimum_size = Vector2(320, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "PLAY"
+
+[node name="ContinueBtn" type="Button" parent="UILayer/MenuRoot/ButtonsBox"]
+custom_minimum_size = Vector2(260, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "CONTINUE"
+
+[node name="SettingsBtn" type="Button" parent="UILayer/MenuRoot/ButtonsBox"]
+custom_minimum_size = Vector2(260, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "SETTINGS"
+
+[node name="StudioFooter" type="Label" parent="UILayer"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -38.0
+offset_right = 160.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.75, 0.68, 0.45, 0.8)
+theme_override_font_sizes/font_size = 15
+text = "cosmic.inc  •  v1.0.0"
+horizontal_alignment = 1
+
+[node name="SettingsModal" type="PanelContainer" parent="UILayer"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -175.0
+offset_right = 240.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="UILayer/SettingsModal"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Heading" type="Label" parent="UILayer/SettingsModal/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 26
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="SfxRow" type="HBoxContainer" parent="UILayer/SettingsModal/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UILayer/SettingsModal/VBox/SfxRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "SFX Volume"
+
+[node name="SfxSlider" type="HSlider" parent="UILayer/SettingsModal/VBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="OpacityRow" type="HBoxContainer" parent="UILayer/SettingsModal/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="UILayer/SettingsModal/VBox/OpacityRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+text = "Touch Opacity"
+
+[node name="OpacitySlider" type="HSlider" parent="UILayer/SettingsModal/VBox/OpacityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.3
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="ParticlesCheck" type="CheckButton" parent="UILayer/SettingsModal/VBox"]
+layout_mode = 2
+button_pressed = true
+text = "Atmospheric Fireflies"
+
+[node name="CloseBtn" type="Button" parent="UILayer/SettingsModal/VBox"]
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "SAVE & CLOSE"

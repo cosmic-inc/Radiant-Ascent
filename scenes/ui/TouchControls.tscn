@@ -1,0 +1,97 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/TouchControls.gd" id="1_tc"]
+[ext_resource type="Texture2D" path="res://assets/ui/joystick_base.png" id="2_jbase"]
+[ext_resource type="Texture2D" path="res://assets/ui/joystick_knob.png" id="3_jknob"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_jump.png" id="4_jump"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_dash.png" id="5_dash"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_attack.png" id="6_attack"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_ranged.png" id="7_ranged"]
+
+[node name="TouchControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_tc")
+
+[node name="JoystickZone" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -256.0
+offset_right = 290.0
+offset_bottom = -16.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="JoyBase" type="TextureRect" parent="JoystickZone"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -90.0
+offset_right = 90.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_jbase")
+expand_mode = 1
+
+[node name="JoyKnob" type="TextureRect" parent="JoystickZone/JoyBase"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 48.0
+offset_right = 132.0
+offset_bottom = 132.0
+mouse_filter = 2
+texture = ExtResource("3_jknob")
+expand_mode = 1
+
+[node name="RightButtons" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -350.0
+offset_top = -280.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="AttackBtn" type="TouchScreenButton" parent="RightButtons"]
+position = Vector2(180, 110)
+scale = Vector2(0.88, 0.88)
+texture_normal = ExtResource("6_attack")
+action = "attack"
+
+[node name="JumpBtn" type="TouchScreenButton" parent="RightButtons"]
+position = Vector2(215, 0)
+scale = Vector2(0.82, 0.82)
+texture_normal = ExtResource("4_jump")
+action = "jump"
+
+[node name="DashBtn" type="TouchScreenButton" parent="RightButtons"]
+position = Vector2(72, 130)
+scale = Vector2(0.78, 0.78)
+texture_normal = ExtResource("5_dash")
+action = "dash"
+
+[node name="RangedBtn" type="TouchScreenButton" parent="RightButtons"]
+position = Vector2(90, 18)
+scale = Vector2(0.78, 0.78)
+texture_normal = ExtResource("7_ranged")
+action = "ranged"

@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Checkpoint.gd" id="1_cp"]
+[ext_resource type="PackedScene" path="res://assets/models/checkpoint_shrine.glb" id="2_shrine"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cp"]
+size = Vector3(1.8, 2.8, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_burst"]
+shading_mode = 0
+albedo_color = Color(0.38, 0.98, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_burst"]
+material = SubResource("StandardMaterial3D_burst")
+radius = 0.08
+height = 0.16
+radial_segments = 6
+rings = 4
+
+[node name="Checkpoint" type="Area3D"]
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("1_cp")
+
+[node name="ShrineMesh" parent="." instance=ExtResource("2_shrine")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("BoxShape3D_cp")
+
+[node name="GlowLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.6)
+light_color = Color(0.85, 0.68, 0.3, 1)
+light_energy = 1.2
+omni_range = 6.5
+
+[node name="BurstParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+emitting = false
+amount = 22
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("SphereMesh_burst")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -2, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 5.5

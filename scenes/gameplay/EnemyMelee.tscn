@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/EnemyBase.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://assets/models/monster_melee.glb" id="2_mesh"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.48
+height = 1.65
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_contact"]
+size = Vector3(1.1, 1.4, 1.0)
+
+[node name="EnemyMelee" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+axis_lock_linear_z = true
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+script = ExtResource("1_enemy")
+variant = 0
+max_hp = 60
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Mesh" parent="Visual" instance=ExtResource("2_mesh")]
+
+[node name="ContactArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 16
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ContactArea"]
+shape = SubResource("BoxShape3D_contact")

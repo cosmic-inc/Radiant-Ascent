@@ -1,0 +1,106 @@
+name: Build Radiant Ascent Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install System Dependencies & Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libcairo2 wget unzip
+
+      - name: Install Python Asset Dependencies
+        run: |
+          pip install --no-cache-dir pillow cairosvg
+
+      - name: Generate Custom Textured UI Assets
+        run: |
+          python3 tools/generate_ui.py
+          ls -lh assets/ui/
+
+      - name: Generate 3D Stylized GLB Assets (Blender Headless)
+        run: |
+          blender --background --python tools/generate_3d_assets.py
+          ls -lh assets/models/
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platforms & Build Tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Download Godot 4.3 & Export Templates
+        env:
+          GODOT_VERSION: "4.3-stable"
+          TEMPLATE_DIR: "${{ runner.home }}/.local/share/godot/export_templates/4.3.stable"
+        run: |
+          mkdir -p "$HOME/godot" "$TEMPLATE_DIR"
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d "$HOME/godot"
+          mv "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$HOME/godot/godot"
+          chmod +x "$HOME/godot/godot"
+          echo "$HOME/godot" >> $GITHUB_PATH
+
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -O /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/templates_extract
+          mv /tmp/templates_extract/templates/* "$TEMPLATE_DIR/"
+          rm -rf /tmp/godot.zip /tmp/templates.tpz /tmp/templates_extract
+
+      - name: Configure Debug Keystore & Godot Android Settings
+        run: |
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkey -v -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=cosmic.inc,C=US"
+          fi
+
+          cat <<EOF > "$HOME/.config/godot/editor_settings-4.3.tres"
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/debug_keystore = "${HOME}/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Import Godot Resources
+        run: |
+          godot --headless --path . --import
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/RadiantAscent-Stage1.apk
+          ls -lh build/RadiantAscent-Stage1.apk
+
+      - name: Upload RadiantAscent-Stage1.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RadiantAscent-Stage1-APK
+          path: build/RadiantAscent-Stage1.apk
+          if-no-files-found: error

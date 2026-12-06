@@ -1,0 +1,161 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/GameHUD.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="2_tc"]
+[ext_resource type="Texture2D" path="res://assets/ui/bar_bg.png" id="3_barbg"]
+[ext_resource type="Texture2D" path="res://assets/ui/bar_health_fill.png" id="4_hp"]
+[ext_resource type="Texture2D" path="res://assets/ui/bar_energy_fill.png" id="5_en"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_pause.png" id="6_pause"]
+
+[node name="GameHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="TouchControls" parent="." instance=ExtResource("2_tc")]
+
+[node name="TopLeft" type="MarginContainer" parent="."]
+offset_left = 18.0
+offset_top = 14.0
+offset_right = 360.0
+offset_bottom = 136.0
+
+[node name="BarsBox" type="VBoxContainer" parent="TopLeft"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HPBar" type="TextureProgressBar" parent="TopLeft/BarsBox"]
+custom_minimum_size = Vector2(280, 30)
+layout_mode = 2
+value = 100.0
+nine_patch_stretch = true
+texture_under = ExtResource("3_barbg")
+texture_progress = ExtResource("4_hp")
+texture_progress_offset = Vector2(6, 6)
+
+[node name="EnergyBar" type="TextureProgressBar" parent="TopLeft/BarsBox"]
+custom_minimum_size = Vector2(240, 24)
+layout_mode = 2
+value = 100.0
+nine_patch_stretch = true
+texture_under = ExtResource("3_barbg")
+texture_progress = ExtResource("5_en")
+texture_progress_offset = Vector2(6, 6)
+
+[node name="CheckpointLabel" type="Label" parent="TopLeft/BarsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.78, 0.48, 0.95)
+theme_override_font_sizes/font_size = 16
+text = "SHRINE  0 / 12"
+
+[node name="TopRight" type="MarginContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -88.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = 84.0
+grow_horizontal = 0
+
+[node name="PauseBtn" type="TextureButton" parent="TopRight"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture_normal = ExtResource("6_pause")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ToastLabel" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 42.0
+offset_right = 240.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.42, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "CHECKPOINT SAVED"
+horizontal_alignment = 1
+
+[node name="PauseModal" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = -155.0
+offset_right = 190.0
+offset_bottom = 155.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="PauseModal"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="PauseModal/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.78, 0.42, 1)
+theme_override_font_sizes/font_size = 26
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeBtn" type="Button" parent="PauseModal/VBox"]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "RESUME"
+
+[node name="RestartBtn" type="Button" parent="PauseModal/VBox"]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "LAST SHRINE"
+
+[node name="MenuBtn" type="Button" parent="PauseModal/VBox"]
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MAIN MENU"
+
+[node name="VictoryModal" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -130.0
+offset_right = 220.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="VictoryModal"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Title" type="Label" parent="VictoryModal/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "STAGE 1 — LEVEL 1 CLEAR!"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="VictoryModal/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.8, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+text = "All 12 Luminous Shrines Conquered"
+horizontal_alignment = 1
+
+[node name="MenuBtn" type="Button" parent="VictoryModal/VBox"]
+custom_minimum_size = Vector2(240, 58)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MAIN MENU"

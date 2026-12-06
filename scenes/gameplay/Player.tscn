@@ -1,0 +1,108 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/Player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://assets/models/hero_ninja.glb" id="2_hero"]
+[ext_resource type="PackedScene" path="res://assets/models/sword_radiant.glb" id="3_sword"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.36
+height = 1.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_slash"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.32, 0.95, 1, 0.85)
+
+[sub_resource type="TorusMesh" id="TorusMesh_slash"]
+material = SubResource("StandardMaterial3D_slash")
+inner_radius = 0.85
+outer_radius = 1.25
+rings = 12
+ring_segments = 6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_melee"]
+size = Vector3(1.85, 1.5, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 0.52)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shadow"]
+material = SubResource("StandardMaterial3D_shadow")
+top_radius = 0.55
+bottom_radius = 0.55
+height = 0.02
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dash"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.28, 0.92, 1, 0.78)
+
+[sub_resource type="SphereMesh" id="SphereMesh_dash"]
+material = SubResource("StandardMaterial3D_dash")
+radius = 0.14
+height = 0.28
+radial_segments = 6
+rings = 4
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+axis_lock_linear_z = true
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="HeroModel" parent="VisualRoot" instance=ExtResource("2_hero")]
+
+[node name="SwordPivot" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.0, 0.34)
+
+[node name="SwordModel" parent="VisualRoot/SwordPivot" instance=ExtResource("3_sword")]
+
+[node name="SlashArc" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.9, 1.05, 0)
+visible = false
+mesh = SubResource("TorusMesh_slash")
+
+[node name="MeleeHitbox" type="Area3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 1.05, 0)
+collision_layer = 8
+collision_mask = 4
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VisualRoot/MeleeHitbox"]
+shape = SubResource("BoxShape3D_melee")
+
+[node name="ShadowRay" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(0, -20, 0)
+collision_mask = 1
+
+[node name="GroundShadow" type="MeshInstance3D" parent="."]
+top_level = true
+mesh = SubResource("CylinderMesh_shadow")
+
+[node name="DashParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+emitting = false
+amount = 14
+lifetime = 0.28
+one_shot = true
+explosiveness = 0.85
+mesh = SubResource("SphereMesh_dash")
+direction = Vector3(-1, 0.2, 0)
+spread = 35.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
